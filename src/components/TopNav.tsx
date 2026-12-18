@@ -8,6 +8,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { EditorLanguage, EditorVisibility, ThemeMode } from '../types/editor';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopNavProps {
   theme: ThemeMode;
@@ -63,24 +64,13 @@ export function TopNav({
     <header className="h-14 px-4 flex items-center justify-between gap-4 bg-white dark:bg-[#0f1522] border-b border-slate-200 dark:border-slate-800 shrink-0">
       {/* Brand Logo & Name */}
       <div className="flex items-center gap-2.5 shrink-0">
-        <div
-          className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 flex items-center justify-center text-white shadow-sm"
-          aria-hidden="true"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        </div>
+        <img
+          src="/icon.svg"
+          alt="CodeStudio"
+          width={32}
+          height={32}
+          className="w-8 h-8 rounded-lg shrink-0"
+        />
         <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
           CodeStudio
         </span>
@@ -114,7 +104,7 @@ export function TopNav({
         </div>
       )}
 
-      {/* Primary Actions: Run, Theme Toggle, Download */}
+      {/* Primary Actions: Run, Install App, Theme Toggle, Download */}
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
@@ -125,6 +115,8 @@ export function TopNav({
           <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
           <span>Run</span>
         </button>
+
+        <PWAInstallButton />
 
         <button
           type="button"

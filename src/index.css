@@ -64,6 +64,15 @@
   background: rgba(100, 116, 139, 0.55);
 }
 
+@keyframes splashProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

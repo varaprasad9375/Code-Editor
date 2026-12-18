@@ -1,10 +1,11 @@
-import { AlertCircle, CheckCircle2, Loader2, Save } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Save, WifiOff } from 'lucide-react';
 import { ExecutionStatus, SaveStatus, ThemeMode } from '../types/editor';
 
 interface StatusBarProps {
   executionStatus: ExecutionStatus;
   theme: ThemeMode;
   saveStatus: SaveStatus;
+  isOnline: boolean;
   errorCount: number;
   lastErrorMessage: string | null;
   onOpenConsole: () => void;
@@ -14,6 +15,7 @@ export function StatusBar({
   executionStatus,
   theme,
   saveStatus,
+  isOnline,
   errorCount,
   lastErrorMessage,
   onOpenConsole,
@@ -56,6 +58,18 @@ export function StatusBar({
           <Save className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
           <span>{saveStatus === 'saving' ? 'Saving...' : 'Auto-saved'}</span>
         </div>
+
+        {!isOnline && (
+          <>
+            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+              ·
+            </span>
+            <div className="flex items-center gap-1.5 whitespace-nowrap text-amber-600 dark:text-amber-400 font-medium">
+              <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Offline Mode</span>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="flex items-center gap-4 shrink-0">

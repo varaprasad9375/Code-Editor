@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#090d16" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="windowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+  </defs>
+
+  <!-- App Icon Base -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="url(#accentGrad)" stroke-width="10" />
+
+  <!-- Editor Window Frame -->
+  <rect x="76" y="96" width="360" height="320" rx="28" fill="url(#windowGrad)" stroke="#334155" stroke-width="6" />
+
+  <!-- Window Titlebar Divider -->
+  <line x1="76" y1="158" x2="436" y2="158" stroke="#334155" stroke-width="5" />
+
+  <!-- Window Controls -->
+  <circle cx="116" cy="127" r="10" fill="#f87171" />
+  <circle cx="148" cy="127" r="10" fill="#fbbf24" />
+  <circle cx="180" cy="127" r="10" fill="#34d399" />
+
+  <!-- Code </> Symbol -->
+  <path d="M188 232 L134 286 L188 340" fill="none" stroke="#38bdf8" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M324 232 L378 286 L324 340" fill="none" stroke="#8b5cf6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="276" y1="218" x2="236" y2="354" stroke="#60a5fa" stroke-width="24" stroke-linecap="round" />
+</svg>

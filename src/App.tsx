@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GripVertical, Undo2 } from 'lucide-react';
+import { GripVertical, Undo2, WifiOff } from 'lucide-react';
 import { CodeEditorPane } from './components/CodeEditorPane';
 import { ConfirmModal } from './components/ConfirmModal';
 import { PreviewPane } from './components/PreviewPane';
+import { SplashScreen } from './components/SplashScreen';
 import { StatusBar } from './components/StatusBar';
 import { TopNav } from './components/TopNav';
 import { WorkspaceToolbar } from './components/WorkspaceToolbar';
 import { STARTER_CODE } from './constants/starterCode';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   CodeBundle,
   ConsoleEntry,
@@ -68,6 +70,8 @@ export default function App() {
   const [executionStatus, setExecutionStatus] =
     useState<ExecutionStatus>('running');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const isOnline = useOnlineStatus();
 
   // Preview state
   const initialRunId = useMemo(() => createRunId(), []);
@@ -89,13 +93,20 @@ export default function App() {
   const codeRef = useRef(code);
   codeRef.current = code;
 
-  // Apply theme class to <html>
+  // Apply theme class to <html> and sync PWA theme-color meta tag
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
+    }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        'content',
+        theme === 'dark' ? '#0b0f17' : '#f8fafc'
+      );
     }
     saveThemeToStorage(theme);
   }, [theme]);
@@ -351,8 +362,13 @@ export default function App() {
       ? errorEntries[errorEntries.length - 1].message
       : null;
 
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-100 dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100">
+    <div className="h-[100dvh] w-screen flex flex-col overflow-hidden bg-slate-100 dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100">
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <TopNav
         theme={theme}
         visibility={visibility}
@@ -610,12 +626,20 @@ export default function App() {
             </button>
           </div>
         )}
+        {/* Offline Notice Banner (non-blocking) */}
+        {!isOnline && (
+          <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/95 text-slate-950 text-xs font-medium shadow-lg">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Offline — Editors and local storage remain active.</span>
+          </div>
+        )}
       </main>
 
       <StatusBar
         executionStatus={executionStatus}
         theme={theme}
         saveStatus={saveStatus}
+        isOnline={isOnline}
         errorCount={errorEntries.length}
         lastErrorMessage={lastErrorMessage}
         onOpenConsole={() => setIsConsoleOpen(true)}
