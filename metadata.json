@@ -1,0 +1,6 @@
+{
+  "name": "CodeStudio",
+  "description": "An interactive browser-based HTML, CSS, and JavaScript code editor with syntax highlighting, live sandboxed preview, and instant formatting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
