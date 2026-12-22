@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
-import { CodeBundle } from '../types/editor';
+import { CodeBundle, ProgrammingLanguageId } from '../types/editor';
+import { getLanguageConfig } from '../languages/languageConfig';
 
 function triggerDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -62,4 +63,37 @@ export async function downloadProjectBundle(code: CodeBundle): Promise<void> {
 
   const blob = await zip.generateAsync({ type: 'blob' });
   triggerDownload(blob, 'codestudio-project.zip');
+}
+
+export function downloadLanguageFile(
+  language: ProgrammingLanguageId,
+  sourceCode: string
+): void {
+  const config = getLanguageConfig(language);
+  const blob = new Blob([sourceCode], { type: 'text/plain;charset=utf-8' });
+  triggerDownload(blob, config.filename);
+}
+
+export async function downloadAllLanguageSessions(
+  sessions: Record<ProgrammingLanguageId, string>,
+  webCode: CodeBundle
+): Promise<void> {
+  const zip = new JSZip();
+  const webFolder = zip.folder('web-studio');
+  if (webFolder) {
+    webFolder.file('index.html', buildStandaloneHtmlFile(webCode));
+    webFolder.file('styles.css', webCode.css);
+    webFolder.file('script.js', webCode.js);
+  }
+  const ideFolder = zip.folder('ide-sessions');
+  if (ideFolder) {
+    for (const key of Object.keys(sessions) as ProgrammingLanguageId[]) {
+      const cfg = getLanguageConfig(key);
+      if (sessions[key]?.trim()) {
+        ideFolder.file(cfg.filename, sessions[key]);
+      }
+    }
+  }
+  const blob = await zip.generateAsync({ type: 'blob' });
+  triggerDownload(blob, 'codestudio-workspace.zip');
 }

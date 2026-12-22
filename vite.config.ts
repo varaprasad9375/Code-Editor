@@ -11,23 +11,26 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         filename: 'service-worker.js',
-        manifestFilename: 'manifest.json',
+        manifestFilename: 'manifest.webmanifest',
         includeAssets: [
           'favicon.ico',
           'icon.svg',
           'apple-touch-icon.png',
+          'offline.html',
           'icon-192.png',
           'icon-512.png',
           'icon-512-maskable.png',
+          'icons/icon-192.png',
+          'icons/icon-512.png',
+          'icons/maskable-icon-512.png',
         ],
         manifest: {
           id: '/',
           name: 'CodeStudio',
           short_name: 'CodeStudio',
-          description:
-            'An interactive browser-based HTML, CSS, and JavaScript code editor with syntax highlighting, live sandboxed preview, and instant formatting.',
+          description: 'Professional Multi-Language Online IDE',
           theme_color: '#0b0f17',
           background_color: '#0b0f17',
           display: 'standalone',
@@ -37,19 +40,19 @@ export default defineConfig(() => {
           categories: ['developer', 'productivity', 'utilities'],
           icons: [
             {
-              src: '/icon-192.png',
+              src: '/icons/icon-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/icon-512.png',
+              src: '/icons/icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/icon-512-maskable.png',
+              src: '/icons/maskable-icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -60,16 +63,20 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
-          skipWaiting: true,
+          skipWaiting: false,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           runtimeCaching: [
+            {
+              urlPattern: /\/api\/.*/i,
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'google-fonts-stylesheets',
+                cacheName: 'codestudio-google-fonts-css',
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -83,7 +90,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'google-fonts-webfonts',
+                cacheName: 'codestudio-google-fonts-bin',
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -93,11 +100,24 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/pyodide\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'codestudio-pyodide-runtime-v1',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

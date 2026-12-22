@@ -45,7 +45,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             CodeStudio
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            HTML · CSS · JavaScript Editor
+            Multi-Language Online IDE
           </p>
         </div>
 

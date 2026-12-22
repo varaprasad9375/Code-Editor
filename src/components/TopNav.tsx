@@ -3,22 +3,39 @@ import {
   ChevronDown,
   Download,
   FileCode2,
+  FolderArchive,
+  Loader2,
   Moon,
   Play,
   Sun,
 } from 'lucide-react';
-import { EditorLanguage, EditorVisibility, ThemeMode } from '../types/editor';
+import { getLanguageConfig } from '../languages/languageConfig';
+import {
+  EditorLanguage,
+  EditorVisibility,
+  ProgrammingLanguageId,
+  ThemeMode,
+  WorkspaceMode,
+} from '../types/editor';
+import { LanguageSelector } from './LanguageSelector';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopNavProps {
   theme: ThemeMode;
+  workspaceMode: WorkspaceMode;
+  activeLanguage: ProgrammingLanguageId;
   visibility: EditorVisibility;
-  isFullscreenPreview: boolean;
+  isFullscreen: boolean;
+  isRunningIde: boolean;
+  onSelectWebStudio: () => void;
+  onSelectLanguage: (lang: ProgrammingLanguageId) => void;
   onToggleEditor: (lang: EditorLanguage) => void;
   onRun: () => void;
   onToggleTheme: () => void;
   onDownloadZip: () => void;
   onDownloadFile: (filename: 'index.html' | 'styles.css' | 'script.js') => void;
+  onDownloadLanguageFile: () => void;
+  onDownloadAllWorkspace: () => void;
 }
 
 const EDITOR_BUTTONS: { id: EditorLanguage; label: string; activeText: string }[] = [
@@ -29,13 +46,20 @@ const EDITOR_BUTTONS: { id: EditorLanguage; label: string; activeText: string }[
 
 export function TopNav({
   theme,
+  workspaceMode,
+  activeLanguage,
   visibility,
-  isFullscreenPreview,
+  isFullscreen,
+  isRunningIde,
+  onSelectWebStudio,
+  onSelectLanguage,
   onToggleEditor,
   onRun,
   onToggleTheme,
   onDownloadZip,
   onDownloadFile,
+  onDownloadLanguageFile,
+  onDownloadAllWorkspace,
 }: TopNavProps) {
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -60,26 +84,37 @@ export function TopNav({
     };
   }, [downloadMenuOpen]);
 
+  const activeConfig = getLanguageConfig(activeLanguage);
+
   return (
-    <header className="h-14 px-4 flex items-center justify-between gap-4 bg-white dark:bg-[#0f1522] border-b border-slate-200 dark:border-slate-800 shrink-0">
-      {/* Brand Logo & Name */}
-      <div className="flex items-center gap-2.5 shrink-0">
-        <img
-          src="/icon.svg"
-          alt="CodeStudio"
-          width={32}
-          height={32}
-          className="w-8 h-8 rounded-lg shrink-0"
+    <header className="h-14 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 bg-white dark:bg-[#0f1522] border-b border-slate-200 dark:border-slate-800 shrink-0">
+      {/* Brand + Language Selector */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <img
+            src="/icon.svg"
+            alt="CodeStudio"
+            width={30}
+            height={30}
+            className="w-[30px] h-[30px] rounded-lg shrink-0"
+          />
+          <span className="hidden sm:inline text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+            CodeStudio
+          </span>
+        </div>
+
+        <LanguageSelector
+          workspaceMode={workspaceMode}
+          activeLanguage={activeLanguage}
+          onSelectWebStudio={onSelectWebStudio}
+          onSelectLanguage={onSelectLanguage}
         />
-        <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-          CodeStudio
-        </span>
       </div>
 
-      {/* Desktop Editor Panel Visibility Controls */}
-      {!isFullscreenPreview && (
+      {/* Desktop Editor Panel Visibility Controls (Web Studio mode only) */}
+      {workspaceMode === 'web' && !isFullscreen && (
         <div
-          className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#161f30] border border-slate-200/80 dark:border-slate-800"
+          className="hidden lg:flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#161f30] border border-slate-200/80 dark:border-slate-800 shrink-0"
           role="group"
           aria-label="Toggle editor panels"
         >
@@ -104,15 +139,20 @@ export function TopNav({
         </div>
       )}
 
-      {/* Primary Actions: Run, Install App, Theme Toggle, Download */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Primary Actions */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           onClick={onRun}
+          disabled={workspaceMode === 'ide' && isRunningIde}
           title="Run code (Ctrl/Cmd + Enter)"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-500"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-60 text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-500"
         >
-          <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+          {workspaceMode === 'ide' && isRunningIde ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+          )}
           <span>Run</span>
         </button>
 
@@ -138,48 +178,79 @@ export function TopNav({
             onClick={() => setDownloadMenuOpen((prev) => !prev)}
             aria-expanded={downloadMenuOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161f30] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-500"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161f30] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-500"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Download</span>
+            <span className="hidden xl:inline">Download</span>
             <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
           </button>
 
           {downloadMenuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-1.5 w-52 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-40"
+              className="absolute right-0 mt-1.5 w-60 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-40"
             >
+              {workspaceMode === 'web' ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onDownloadZip();
+                      setDownloadMenuOpen(false);
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Download Web Studio (.zip)</span>
+                  </button>
+                  <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
+                  {(['index.html', 'styles.css', 'script.js'] as const).map(
+                    (file) => (
+                      <button
+                        key={file}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          onDownloadFile(file);
+                          setDownloadMenuOpen(false);
+                        }}
+                        className="w-full px-3.5 py-1.5 text-left text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
+                      >
+                        <FileCode2 className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                        <span>{file}</span>
+                      </button>
+                    )
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onDownloadLanguageFile();
+                    setDownloadMenuOpen(false);
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
+                >
+                  <FileCode2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Download {activeConfig.filename}</span>
+                </button>
+              )}
+
+              <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  onDownloadZip();
+                  onDownloadAllWorkspace();
                   setDownloadMenuOpen(false);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
+                className="w-full px-3.5 py-1.5 text-left text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
               >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Download All (.zip)</span>
+                <FolderArchive className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+                <span>Export All Sessions (.zip)</span>
               </button>
-              <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
-              {(['index.html', 'styles.css', 'script.js'] as const).map(
-                (file) => (
-                  <button
-                    key={file}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      onDownloadFile(file);
-                      setDownloadMenuOpen(false);
-                    }}
-                    className="w-full px-3.5 py-1.5 text-left text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center gap-2 transition-colors"
-                  >
-                    <FileCode2 className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                    <span>{file}</span>
-                  </button>
-                )
-              )}
             </div>
           )}
         </div>

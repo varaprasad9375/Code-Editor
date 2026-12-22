@@ -50,7 +50,8 @@ export function PWAInstallButton() {
         }`}
       >
         <Download className="w-3.5 h-3.5" aria-hidden="true" />
-        <span className="hidden sm:inline">Install App</span>
+        <span className="hidden lg:inline">Install CodeStudio</span>
+        <span className="hidden sm:inline lg:hidden">Install</span>
       </button>
 
       {showInstructions && (

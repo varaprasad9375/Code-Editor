@@ -1,5 +1,5 @@
 import beautify from 'js-beautify';
-import { CodeBundle, EditorLanguage } from '../types/editor';
+import { CodeBundle, EditorLanguage, ProgrammingLanguageId } from '../types/editor';
 
 const COMMON_OPTIONS = {
   indent_size: 2,
@@ -40,6 +40,25 @@ export function formatSingleCode(language: EditorLanguage, value: string): strin
   } catch {
     return value;
   }
+}
+
+export function formatIdeCode(language: ProgrammingLanguageId, value: string): string {
+  if (!value.trim()) return value;
+
+  if (language === 'javascript' || language === 'typescript') {
+    try {
+      return beautify.js(value, {
+        ...COMMON_OPTIONS,
+        space_in_empty_paren: false,
+        brace_style: 'collapse',
+      });
+    } catch {
+      return value;
+    }
+  }
+
+  // Return unchanged for languages without a safe client-side formatter
+  return value;
 }
 
 export function formatCodeBundle(bundle: CodeBundle): CodeBundle {
