@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
-  Cloud,
   Cpu,
+  FileCode2,
+  FlaskConical,
   Globe,
+  Layers,
   Search,
 } from 'lucide-react';
 import {
@@ -12,13 +14,50 @@ import {
   LANGUAGES,
   getLanguageConfig,
 } from '../languages/languageConfig';
-import { ProgrammingLanguageId, WorkspaceMode } from '../types/editor';
+import {
+  ExecutionMode,
+  ProgrammingLanguageId,
+  WorkspaceMode,
+} from '../types/editor';
 
 interface LanguageSelectorProps {
   workspaceMode: WorkspaceMode;
   activeLanguage: ProgrammingLanguageId;
   onSelectWebStudio: () => void;
   onSelectLanguage: (language: ProgrammingLanguageId) => void;
+}
+
+function getTierMeta(mode: ExecutionMode) {
+  switch (mode) {
+    case 'browser':
+      return {
+        label: 'Browser',
+        title: 'Browser Runtime (offline-ready)',
+        className: 'text-emerald-600 dark:text-emerald-400',
+        icon: <Cpu className="w-3 h-3" aria-hidden="true" />,
+      };
+    case 'wasm':
+      return {
+        label: 'WASM',
+        title: 'WebAssembly Runtime (loaded on demand)',
+        className: 'text-cyan-600 dark:text-cyan-400',
+        icon: <Layers className="w-3 h-3" aria-hidden="true" />,
+      };
+    case 'experimental':
+      return {
+        label: 'Exp',
+        title: 'Experimental Browser Runtime',
+        className: 'text-amber-600 dark:text-amber-400',
+        icon: <FlaskConical className="w-3 h-3" aria-hidden="true" />,
+      };
+    default:
+      return {
+        label: 'Edit',
+        title: 'Editing Only (local compiler required)',
+        className: 'text-slate-500 dark:text-slate-400',
+        icon: <FileCode2 className="w-3 h-3" aria-hidden="true" />,
+      };
+  }
 }
 
 export function LanguageSelector({
@@ -84,6 +123,7 @@ export function LanguageSelector({
           lang.id.toLowerCase().includes(normalized) ||
           lang.extension.toLowerCase().includes(normalized) ||
           lang.category.toLowerCase().includes(normalized) ||
+          lang.runtimeTierLabel.toLowerCase().includes(normalized) ||
           lang.runtimeLabel.toLowerCase().includes(normalized)
         );
       });
@@ -135,7 +175,7 @@ export function LanguageSelector({
         <div
           role="listbox"
           aria-label="Select programming language"
-          className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 mt-2 w-[310px] sm:w-[360px] max-h-[70vh] flex flex-col rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden"
+          className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 mt-2 w-[320px] sm:w-[390px] max-h-[70vh] flex flex-col rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden"
         >
           {/* Search Input */}
           <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
@@ -193,13 +233,13 @@ export function LanguageSelector({
                             HTML / CSS / JS Studio
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            Live sandboxed preview
+                            Browser Runtime · Live preview
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                          Local
+                          Browser
                         </span>
                         {workspaceMode === 'web' && (
                           <Check className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
@@ -211,7 +251,7 @@ export function LanguageSelector({
                   {group.items.map((lang) => {
                     const isSelected =
                       workspaceMode === 'ide' && activeLanguage === lang.id;
-                    const isLocal = lang.executionMode !== 'api';
+                    const tier = getTierMeta(lang.executionMode);
 
                     return (
                       <button
@@ -245,35 +285,18 @@ export function LanguageSelector({
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                              {lang.runtimeLabel}
+                              {lang.runtimeTierLabel}
                             </div>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span
-                            title={
-                              isLocal
-                                ? 'Executes locally in browser'
-                                : 'Requires internet (sandbox API)'
-                            }
-                            className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                              isLocal
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-slate-500 dark:text-slate-400'
-                            }`}
+                            title={tier.title}
+                            className={`inline-flex items-center gap-1 text-[10px] font-medium ${tier.className}`}
                           >
-                            {isLocal ? (
-                              <>
-                                <Cpu className="w-3 h-3" aria-hidden="true" />
-                                <span>{lang.executionMode === 'browser-wasm' ? 'WASM' : 'Local'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Cloud className="w-3 h-3" aria-hidden="true" />
-                                <span>API</span>
-                              </>
-                            )}
+                            {tier.icon}
+                            <span>{tier.label}</span>
                           </span>
                           {isSelected && (
                             <Check className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
@@ -287,13 +310,14 @@ export function LanguageSelector({
             )}
           </div>
 
-          <div className="px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between shrink-0">
-            <span>20 languages + Web Studio</span>
-            <span className="flex items-center gap-2">
-              <span className="text-emerald-600 dark:text-emerald-400">Local/WASM</span>
-              <span>·</span>
-              <span>API</span>
-            </span>
+          <div className="px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2 shrink-0">
+            <span className="text-emerald-600 dark:text-emerald-400">Browser</span>
+            <span>·</span>
+            <span className="text-cyan-600 dark:text-cyan-400">WASM</span>
+            <span>·</span>
+            <span className="text-amber-600 dark:text-amber-400">Experimental</span>
+            <span>·</span>
+            <span>Editing Only</span>
           </div>
         </div>
       )}

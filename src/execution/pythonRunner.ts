@@ -38,24 +38,26 @@ function loadScript(src: string): Promise<void> {
     script.onerror = () =>
       reject(
         new Error(
-          'Could not download Pyodide Python runtime. Check your internet connection.'
+          'Could not load the Pyodide WebAssembly runtime. Check your internet connection for the initial download.'
         )
       );
     document.head.appendChild(script);
   });
 }
 
-async function getPyodide(onStatus?: (msg: string) => void): Promise<PyodideInstance> {
+async function getPyodide(
+  onStatus?: (msg: string) => void
+): Promise<PyodideInstance> {
   if (pyodidePromise) {
     return pyodidePromise;
   }
 
-  onStatus?.('Loading Python 3 (Pyodide WebAssembly) runtime...');
+  onStatus?.('Downloading Python 3 (Pyodide WebAssembly) runtime...');
 
   pyodidePromise = (async () => {
     await loadScript(PYODIDE_SCRIPT_URL);
     if (!window.loadPyodide) {
-      throw new Error('Pyodide loader was not initialized properly.');
+      throw new Error('Pyodide loader failed to initialize.');
     }
     return window.loadPyodide({ indexURL: PYODIDE_INDEX_URL });
   })().catch((err) => {
@@ -84,17 +86,17 @@ export async function runPythonInBrowser(
       stderr: '',
       compileOutput: '',
       systemMessage:
-        'Python (Pyodide WebAssembly) is not yet cached for offline use. Connect to the internet once to load it, or switch to JavaScript, TypeScript, or Lua for instant offline execution.',
+        'Python (Pyodide WebAssembly) has not been downloaded and cached yet. Connect to the internet once to download Pyodide, or use JavaScript, TypeScript, or Lua offline immediately.',
       exitCode: null,
       durationMs: Math.round(performance.now() - start),
-      engine: 'Pyodide (Browser WASM)',
+      engine: `Pyodide ${PYODIDE_VERSION} (WebAssembly Runtime)`,
       offlineCapable: true,
     };
   }
 
   try {
     const pyodide = await getPyodide(onStatus);
-    onStatus?.('Running Python...');
+    onStatus?.('Running Python in browser WebAssembly...');
 
     const stdoutLines: string[] = [];
     const stderrLines: string[] = [];
@@ -121,18 +123,23 @@ export async function runPythonInBrowser(
     await pyodide.runPythonAsync(code);
 
     return {
-      status: stderrLines.length > 0 && stdoutLines.length === 0 ? 'runtime-error' : 'success',
+      status:
+        stderrLines.length > 0 && stdoutLines.length === 0
+          ? 'runtime-error'
+          : 'success',
       stdout: stdoutLines.join('\n'),
       stderr: stderrLines.join('\n'),
       compileOutput: '',
       exitCode: 0,
       durationMs: Math.round(performance.now() - start),
-      engine: `Pyodide ${PYODIDE_VERSION} (Browser WASM)`,
+      engine: `Pyodide ${PYODIDE_VERSION} (WebAssembly Runtime)`,
       offlineCapable: true,
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const isNetworkError = /download Pyodide|Failed to fetch|NetworkError/i.test(message);
+    const isNetworkError = /load the Pyodide|Failed to fetch|NetworkError/i.test(
+      message
+    );
 
     return {
       status: isNetworkError ? 'unavailable' : 'runtime-error',
@@ -142,7 +149,7 @@ export async function runPythonInBrowser(
       systemMessage: isNetworkError ? message : undefined,
       exitCode: isNetworkError ? null : 1,
       durationMs: Math.round(performance.now() - start),
-      engine: `Pyodide ${PYODIDE_VERSION} (Browser WASM)`,
+      engine: `Pyodide ${PYODIDE_VERSION} (WebAssembly Runtime)`,
       offlineCapable: true,
     };
   }

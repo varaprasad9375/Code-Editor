@@ -1,4 +1,14 @@
-import { AlertCircle, CheckCircle2, Cloud, Cpu, Loader2, Save, WifiOff } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Cpu,
+  FileCode2,
+  FlaskConical,
+  Layers,
+  Loader2,
+  Save,
+  WifiOff,
+} from 'lucide-react';
 import { getLanguageConfig } from '../languages/languageConfig';
 import {
   ExecutionStatus,
@@ -63,16 +73,30 @@ export function StatusBar({
               ? 'Runtime Error'
               : ideRunStatus === 'timeout'
                 ? 'Timed Out'
-                : ideRunStatus === 'offline'
-                  ? 'Offline'
-                  : ideRunStatus === 'unavailable'
-                    ? 'Service Unavailable'
-                    : 'Ready';
+                : ideRunStatus === 'unsupported'
+                  ? 'Editing Only'
+                  : ideRunStatus === 'offline'
+                    ? 'Offline'
+                    : ideRunStatus === 'unavailable'
+                      ? 'Runtime Unavailable'
+                      : 'Ready';
+
+  const renderTierIcon = () => {
+    switch (activeConfig.executionMode) {
+      case 'browser':
+        return <Cpu className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />;
+      case 'wasm':
+        return <Layers className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />;
+      case 'experimental':
+        return <FlaskConical className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />;
+      default:
+        return <FileCode2 className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />;
+    }
+  };
 
   return (
     <footer className="h-8 px-3 sm:px-4 bg-white dark:bg-[#0f1522] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400 shrink-0 overflow-x-auto">
       <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-        {/* Status */}
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           {isBusy ? (
             <>
@@ -102,7 +126,6 @@ export function StatusBar({
           ·
         </span>
 
-        {/* Auto-save Indicator */}
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           <Save className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
           <span>{saveStatus === 'saving' ? 'Saving...' : 'Auto-saved'}</span>
@@ -144,14 +167,9 @@ export function StatusBar({
           </button>
         ) : (
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            {activeConfig.executionMode === 'api' ? (
-              <Cloud className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
-            ) : (
-              <Cpu className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-            )}
+            {renderTierIcon()}
             <span>
-              {activeConfig.name} ·{' '}
-              {activeConfig.executionMode === 'api' ? 'Sandbox API' : 'Local Runtime'}
+              {activeConfig.name} · {activeConfig.runtimeTierLabel}
             </span>
           </div>
         )}
@@ -160,7 +178,6 @@ export function StatusBar({
           ·
         </span>
 
-        {/* Current Theme */}
         <span className="whitespace-nowrap">
           Theme: {theme === 'dark' ? 'Dark' : 'Light'}
         </span>

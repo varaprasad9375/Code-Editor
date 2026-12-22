@@ -1,16 +1,39 @@
-import { ExecutionRequest, ExecutionResult } from '../types/editor';
 import { getLanguageConfig } from '../languages/languageConfig';
+import { ExecutionRequest, ExecutionResult } from '../types/editor';
+import { getRuntimeDescriptor } from './executionRegistry';
 import { runJavaScriptInBrowser } from './javascriptRunner';
-import { runTypeScriptInBrowser } from './typescriptRunner';
 import { runLuaInBrowser } from './luaRunner';
 import { runPythonInBrowser } from './pythonRunner';
-import { runViaServerApi } from './apiRunner';
+import { runRInBrowser } from './rRunner';
+import { runTypeScriptInBrowser } from './typescriptRunner';
+import { runPhpWasm, runRubyWasm } from './wasmRunner';
 
 export async function executeCode(
   request: ExecutionRequest
 ): Promise<ExecutionResult> {
   const { language, code, stdin, timeoutMs, onStatus } = request;
   const config = getLanguageConfig(language);
+  const descriptor = getRuntimeDescriptor(language);
+
+  if (!descriptor.canExecuteInBrowser) {
+    return {
+      status: 'unsupported',
+      stdout: '',
+      stderr: '',
+      compileOutput: '',
+      systemMessage:
+        'Browser execution is not currently supported for this language. ' +
+        (config.localInstallHint
+          ? `${config.localInstallHint} `
+          : '') +
+        `Download ${config.filename} to compile and run it locally on your machine.`,
+      localCommandHint: config.localRunCommand,
+      exitCode: null,
+      durationMs: 0,
+      engine: 'Editing Only',
+      offlineCapable: false,
+    };
+  }
 
   if (!code.trim()) {
     return {
@@ -22,7 +45,7 @@ export async function executeCode(
       exitCode: 0,
       durationMs: 0,
       engine: config.runtimeLabel,
-      offlineCapable: config.executionMode !== 'api',
+      offlineCapable: config.offlineReady,
     };
   }
 
@@ -39,18 +62,31 @@ export async function executeCode(
       onStatus?.('Running Lua inside Fengari VM...');
       return runLuaInBrowser(code, stdin);
 
-    case 'python': {
-      const pyResult = await runPythonInBrowser(code, stdin, onStatus);
-      // If Pyodide CDN failed to download while online, fall back to server API
-      if (pyResult.status === 'unavailable' && navigator.onLine) {
-        onStatus?.('Pyodide unavailable; trying server sandbox API...');
-        return runViaServerApi('python', code, stdin, timeoutMs ?? 15000);
-      }
-      return pyResult;
-    }
+    case 'python':
+      return runPythonInBrowser(code, stdin, onStatus);
+
+    case 'r':
+      return runRInBrowser(code, onStatus);
+
+    case 'ruby':
+      return runRubyWasm(code, onStatus);
+
+    case 'php':
+      return runPhpWasm(code, onStatus);
 
     default:
-      onStatus?.(`Compiling & running ${config.name} via ${config.runtimeLabel}...`);
-      return runViaServerApi(language, code, stdin, timeoutMs ?? 18000);
+      return {
+        status: 'unsupported',
+        stdout: '',
+        stderr: '',
+        compileOutput: '',
+        systemMessage:
+          'Browser execution is not currently supported for this language.',
+        localCommandHint: config.localRunCommand,
+        exitCode: null,
+        durationMs: 0,
+        engine: 'Editing Only',
+        offlineCapable: false,
+      };
   }
 }

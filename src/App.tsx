@@ -232,6 +232,10 @@ export default function App() {
     setIdeRunStatus(result.status);
     setIdeStatusMsg(null);
 
+    if (result.status === 'unsupported') {
+      return;
+    }
+
     const previewLine = (
       result.stdout ||
       result.compileOutput ||
@@ -918,6 +922,7 @@ export default function App() {
                 isFullscreen={true}
                 onStdinChange={handleIdeStdinChange}
                 onRun={() => void runIdeProgram()}
+                onDownloadFile={handleDownloadLanguageFile}
                 onClearOutput={() => {
                   setIdeResult(null);
                   setIdeRunStatus('idle');
@@ -1004,6 +1009,7 @@ export default function App() {
                     isFullscreen={false}
                     onStdinChange={handleIdeStdinChange}
                     onRun={() => void runIdeProgram()}
+                    onDownloadFile={handleDownloadLanguageFile}
                     onClearOutput={() => {
                       setIdeResult(null);
                       setIdeRunStatus('idle');
@@ -1044,6 +1050,7 @@ export default function App() {
                     isFullscreen={false}
                     onStdinChange={handleIdeStdinChange}
                     onRun={() => void runIdeProgram()}
+                    onDownloadFile={handleDownloadLanguageFile}
                     onClearOutput={() => {
                       setIdeResult(null);
                       setIdeRunStatus('idle');
@@ -1078,7 +1085,7 @@ export default function App() {
           <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/95 text-slate-950 text-xs font-medium shadow-lg">
             <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Offline — Web Studio, JS, TS &amp; Lua work locally. Remote compilers need internet.
+              Offline — Web Studio, JS, TS &amp; Lua work offline. Uncached WASM runtimes need internet once.
             </span>
           </div>
         )}

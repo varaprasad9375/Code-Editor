@@ -65,13 +65,8 @@ export default defineConfig(() => {
           clientsClaim: true,
           skipWaiting: false,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           runtimeCaching: [
-            {
-              urlPattern: /\/api\/.*/i,
-              handler: 'NetworkOnly',
-            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -107,6 +102,34 @@ export default defineConfig(() => {
                 cacheName: 'codestudio-pyodide-runtime-v1',
                 expiration: {
                   maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/webr\.r-wasm\.org\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'codestudio-webr-runtime-v1',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/(@ruby|php-wasm)\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'codestudio-wasm-experimental-v1',
+                expiration: {
+                  maxEntries: 30,
                   maxAgeSeconds: 60 * 60 * 24 * 90,
                 },
                 cacheableResponse: {

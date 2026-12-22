@@ -29,7 +29,11 @@ export type LanguageCategory =
   | 'Web Development'
   | 'Other Languages';
 
-export type ExecutionMode = 'browser' | 'browser-wasm' | 'api';
+export type ExecutionMode =
+  | 'browser'
+  | 'wasm'
+  | 'experimental'
+  | 'editing-only';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -43,6 +47,7 @@ export type IdeRunStatus =
   | 'compile-error'
   | 'runtime-error'
   | 'timeout'
+  | 'unsupported'
   | 'unavailable'
   | 'offline';
 
@@ -79,11 +84,16 @@ export interface LanguageConfig {
   filename: string;
   executionMode: ExecutionMode;
   runtimeLabel: string;
+  runtimeTierLabel:
+    | 'Browser Runtime'
+    | 'WebAssembly Runtime'
+    | 'Experimental Runtime'
+    | 'Editing Only';
   supportsFormatting: boolean;
   supportsStdin: boolean;
-  judge0Id: number;
-  wandboxCompiler?: string;
-  pistonName?: string;
+  offlineReady: boolean;
+  localRunCommand?: string;
+  localInstallHint?: string;
   description: string;
 }
 
@@ -101,6 +111,7 @@ export interface ExecutionResult {
   stderr: string;
   compileOutput: string;
   systemMessage?: string;
+  localCommandHint?: string;
   exitCode: number | null;
   durationMs: number;
   engine: string;
